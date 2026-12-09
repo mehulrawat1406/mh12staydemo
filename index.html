@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Check-In | MH12 STAY</title>
+  <style>
+    @layer reset, base, components, utilities;
+
+    @layer reset {
+      html, body, main, header, footer, section, nav, ol, ul, fieldset, form, div, h1, h2, p, dl, dt, dd, input, select, button, label {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      h1, h2, p, dl, dd {
+        margin: 0;
+      }
+
+      ol, ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      fieldset {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        min-width: 0;
+      }
+    }
+
+    @layer base {
+      :root {
+        color-scheme: light dark;
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --surface-subtle: #f1f5f9;
+        --text: #0f172a;
+        --text-muted: #475569;
+        --border: #94a3b8;
+        --border-subtle: #e2e8f0;
+        --accent: #2563eb;
+        --accent-hover: #1d4ed8;
+        --accent-fg: #ffffff;
+        --success: #15803d;
+        --error: #b91c1c;
+        --radius-lg: 1rem;
+        --radius-md: 0.75rem;
+        --radius-sm: 0.5rem;
+        --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b0f17;
+          --surface: #111827;
+          --surface-subtle: #1e293b;
+          --text: #f8fafc;
+          --text-muted: #94a3b8;
+          --border: #64748b;
+          --border-subtle: #1f2937;
+          --accent: #3b82f6;
+          --accent-hover: #60a5fa;
+          --accent-fg: #0b0f17;
+          --success: #22c55e;
+          --error: #f87171;
+        }
+      }
+
+      body {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: var(--font-sans);
+        font-size: 1rem;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: var(--accent);
+        text-underline-offset: 3px;
+      }
+
+      :where(a, button, input, select, summary):focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* Programmatic focus targets for step transitions should not show a static heading box */
+      :where(h1, h2)[tabindex="-1"]:focus {
+        outline: none;
+      }
+    }
+
+    @layer components {
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background-color: color-mix(in oklab, var(--bg) 90%, transparent);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .topbar-inner {
+        max-width: 36rem;
+        margin-inline: auto;
+        padding: 0.75rem 1.25rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 1rem;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        min-width: 0;
+      }
+
+      .brand-mark {
+        width: 1.875rem;
+        height: 1.875rem;
+        border-radius: var(--radius-sm);
+        background-color: var(--accent);
+        color: var(--accent-fg);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .brand-name {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+        white-space: nowrap;
+      }
+
+      .brand-name span {
+        color: var(--accent);
+      }
+
+      .stepper {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+
+      .step-item {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        color: var(--text-muted);
+      }
+
+      .step-item[aria-current="step"] {
+        color: var(--text);
+      }
+
+      .step-dot {
+        width: 1.5rem;
+        height: 1.5rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background-color: var(--surface);
+        color: var(--text-muted);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .step-item[aria-current="step"] .step-dot {
+        border-color: var(--accent);
+        background-color: var(--accent);
+        color: var(--accent-fg);
+      }
+
+      .step-item.is-done .step-dot {
+        border-color: var(--success);
+        background-color: var(--success);
+        color: #ffffff;
+      }
+
+      .step-line {
+        width: 1.25rem;
+        height: 1px;
+        background-color: var(--border-subtle);
+      }
+
+      .page-main {
+        flex: 1;
+        width: 100%;
+        max-width: 36rem;
+        margin-inline: auto;
+        padding: 2rem 1.25rem 3rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .card {
+        background-color: var(--surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: clamp(1.25rem, 1rem + 2vw, 2rem);
+        box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -12px rgb(15 23 42 / 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .eyebrow {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-muted);
+        margin-block-end: 0.375rem;
+      }
+
+      .hero-title {
+        font-size: clamp(1.375rem, 1.05rem + 1.5vw, 1.875rem);
+        font-weight: 600;
+        line-height: 1.22;
+        letter-spacing: -0.025em;
+      }
+
+      .hero-title span {
+        color: var(--accent);
+      }
+
+      .section-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+      }
+
+      /* Booking Lookup & Collapsible Disclosures */
+      .disclosure {
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        background-color: var(--surface-subtle);
+        padding: 0.75rem 1rem;
+      }
+
+      .disclosure summary {
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        user-select: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        list-style: none;
+      }
+
+      .disclosure summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .disclosure summary::after {
+        content: "+";
+        font-size: 1.125rem;
+        line-height: 1;
+        color: var(--text-muted);
+      }
+
+      .disclosure[open] summary::after {
+        content: "−";
+      }
+
+      .disclosure-body {
+        margin-block-start: 0.875rem;
+        padding-block-start: 0.875rem;
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      /* Guest selector cards using CSS :has() */
+      .guest-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+        margin-block-start: 0.75rem;
+      }
+
+      .guest-option {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 5.25rem;
+        padding: 1rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        background-color: var(--surface);
+        cursor: pointer;
+        transition: border-color 150ms ease, background-color 150ms ease, transform 120ms ease;
+      }
+
+      .guest-option:hover {
+        border-color: var(--accent);
+      }
+
+      .guest-option:has(:checked) {
+        border-color: var(--accent);
+        border-width: 2px;
+        background-color: color-mix(in oklab, var(--accent) 8%, var(--surface));
+      }
+
+      .guest-option:has(:focus-visible) {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .guest-num {
+        font-size: 1.625rem;
+        font-weight: 600;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .guest-word {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-block-start: 0.25rem;
+      }
+
+      /* Form fields */
+      .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .field-label {
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+
+      .field-hint {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-block-end: 0.25rem;
+      }
+
+      .field-input {
+        font: inherit;
+        font-size: max(1rem, 1em);
+        min-height: 48px;
+        width: 100%;
+        padding: 0.625rem 0.875rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background-color: var(--surface);
+        color: var(--text);
+        transition: border-color 150ms ease;
+      }
+
+      .field-input:is(:user-invalid, .user-invalid-fallback) {
+        border-color: var(--error);
+      }
+
+      .field-input:is(:user-valid, .user-valid-fallback) {
+        border-color: var(--success);
+      }
+
+      .error-msg {
+        display: none;
+        align-items: center;
+        gap: 0.375rem;
+        font-size: 0.8125rem;
+        color: var(--error);
+        margin-block-start: 0.25rem;
+      }
+
+      .field-input:is(:user-invalid, .user-invalid-fallback) + .error-msg,
+      .file-input:is(:user-invalid, .user-invalid-fallback) ~ .error-msg,
+      .consent-input:is(:user-invalid, .user-invalid-fallback) ~ .error-msg {
+        display: flex;
+      }
+
+      .guest-fieldset {
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 1.125rem;
+        background-color: color-mix(in oklab, var(--surface-subtle) 55%, var(--surface));
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .guest-legend {
+        padding-inline: 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--accent);
+      }
+
+      /* File Dropzone & Thumbnail */
+      .file-drop {
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-sm);
+        border: 1px dashed var(--border);
+        background-color: var(--surface);
+        cursor: pointer;
+        font-size: 0.875rem;
+        transition: border-color 150ms ease;
+      }
+
+      .file-drop:hover {
+        border-color: var(--accent);
+      }
+
+      .file-input:focus-visible + .file-drop {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .file-preview {
+        margin-block-start: 0.5rem;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        background-color: var(--surface);
+        padding: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .file-preview[hidden] {
+        display: none;
+      }
+
+      .file-thumb {
+        width: 3.5rem;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+        border-radius: 0.25rem;
+        background-color: var(--surface-subtle);
+        flex-shrink: 0;
+      }
+
+      /* Buttons */
+      .btn {
+        font: inherit;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        min-height: 48px;
+        padding: 0.75rem 1.25rem;
+        border-radius: var(--radius-md);
+        border: 1px solid transparent;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+      }
+
+      .btn-primary {
+        background-color: var(--accent);
+        color: var(--accent-fg);
+        width: 100%;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background-color: var(--accent-hover);
+      }
+
+      .btn-secondary {
+        background-color: var(--surface);
+        color: var(--text);
+        border-color: var(--border);
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        background-color: var(--surface-subtle);
+      }
+
+      .btn-inline {
+        min-height: 36px;
+        padding: 0.375rem 0.75rem;
+        font-size: 0.8125rem;
+        border-radius: var(--radius-sm);
+      }
+
+      .actions-row {
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 0.75rem;
+      }
+
+      @media (min-width: 480px) {
+        .actions-row {
+          flex-direction: row;
+        }
+        .actions-row .btn-secondary {
+          flex: 1;
+        }
+        .actions-row .btn-primary {
+          flex: 2;
+        }
+      }
+
+      @media (pointer: coarse) {
+        .field-input,
+        .btn {
+          min-height: 52px;
+        }
+      }
+
+      .privacy-note {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .summary-box {
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 0.875rem 1rem;
+        background-color: var(--surface-subtle);
+      }
+
+      .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        padding-block: 0.5rem;
+        font-size: 0.875rem;
+      }
+
+      .summary-row:not(:last-child) {
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      @media (forced-colors: active) {
+        .guest-option:has(:checked) {
+          border-color: Highlight;
+          outline: 2px solid Highlight;
+        }
+        .btn-primary {
+          border-color: ButtonText;
+        }
+      }
+    }
+
+    @layer utilities {
+      .stack-lg {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+      }
+
+      .stack-md {
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+      }
+
+      .visually-hidden:where(:not(:focus-within, :active)) {
+        position: absolute !important;
+        clip-path: inset(50%) !important;
+        overflow: hidden !important;
+        width: 1px !important;
+        height: 1px !important;
+        margin: -1px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        white-space: nowrap !important;
+      }
+
+      .sr-control {
+        position: absolute;
+        clip-path: inset(50%);
+        overflow: hidden;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        border: 0;
+        white-space: nowrap;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+        </span>
+        <span class="brand-name">Check-In <span>Pro</span></span>
+      </div>
+
+      <nav aria-label="Check-in progress">
+        <ol class="stepper">
+          <li id="step-pill-1" class="step-item" aria-current="step">
+            <span class="step-dot">1</span>
+            <span>Guests</span>
+          </li>
+          <li class="step-line" aria-hidden="true"></li>
+          <li id="step-pill-2" class="step-item">
+            <span class="step-dot">2</span>
+            <span>Documents</span>
+          </li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="card">
+      <div>
+        <p class="eyebrow">Contactless Arrival · Pune</p>
+        <h1 id="page-heading" tabindex="-1" class="hero-title">
+          Welcome to <span>MH12 STAY</span>
+        </h1>
+      </div>
+
+      <form id="checkin-form" novalidate class="stack-lg">
+
+        <!-- STEP 1: Guest Count & Optional Booking Lookup -->
+        <section id="step-1" aria-labelledby="step-1-heading" class="stack-lg">
+
+          <details class="disclosure">
+            <summary>Have a booking ID? Pre-fill your stay</summary>
+            <div class="disclosure-body stack-md">
+              <div class="field-group">
+                <label for="booking-ref" class="field-label">Booking reference</label>
+                <span id="booking-ref-hint" class="field-hint">Try demo code MH12-2048 to auto-fill</span>
+                <div style="display:flex; gap:0.5rem;">
+                  <input
+                    type="text"
+                    id="booking-ref"
+                    name="bookingRef"
+                    placeholder="e.g. MH12-2048"
+                    autocorrect="off"
+                    autocapitalize="characters"
+                    spellcheck="false"
+                    aria-describedby="booking-ref-hint"
+                    class="field-input"
+                  >
+                  <button id="lookup-btn" type="button" class="btn btn-secondary" style="flex-shrink:0;">Apply</button>
+                </div>
+                <p id="lookup-status" role="status" class="field-hint" style="margin-block-start:0.25rem;"></p>
+              </div>
+            </div>
+          </details>
+
+          <fieldset>
+            <legend id="step-1-heading" class="section-label">Select number of guests</legend>
+            <div class="guest-grid">
+              <label class="guest-option" for="guests-1">
+                <input class="sr-control" type="radio" id="guests-1" name="guestCount" value="1" checked>
+                <span class="guest-num">1</span>
+                <span class="guest-word">Guest</span>
+              </label>
+              <label class="guest-option" for="guests-2">
+                <input class="sr-control" type="radio" id="guests-2" name="guestCount" value="2">
+                <span class="guest-num">2</span>
+                <span class="guest-word">Guests</span>
+              </label>
+              <label class="guest-option" for="guests-3">
+                <input class="sr-control" type="radio" id="guests-3" name="guestCount" value="3">
+                <span class="guest-num">3</span>
+                <span class="guest-word">Guests</span>
+              </label>
+              <label class="guest-option" for="guests-4">
+                <input class="sr-control" type="radio" id="guests-4" name="guestCount" value="4">
+                <span class="guest-num">4</span>
+                <span class="guest-word">Guests</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <button id="to-step-2" type="button" enterkeyhint="next" class="btn btn-primary">
+            <span>Continue to Documents</span>
+            <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </button>
+        </section>
+
+        <!-- STEP 2: Guest Details & Document Upload -->
+        <section id="step-2" aria-labelledby="step-2-heading" hidden class="stack-lg">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; border-bottom:1px solid var(--border-subtle); padding-block-end:0.75rem;">
+            <h2 id="step-2-heading" tabindex="-1" style="font-size:1rem; font-weight:600;">Guest details &amp; ID upload</h2>
+            <span id="guest-badge" class="field-hint" style="margin:0; font-variant-numeric:tabular-nums;">1 Guest</span>
+          </div>
+
+          <div id="guests-container" class="stack-md"></div>
+
+          <details class="disclosure">
+            <summary>Corporate GST invoice (optional)</summary>
+            <div class="disclosure-body stack-md">
+              <div class="field-group">
+                <label for="company-name" class="field-label">Company name</label>
+                <input type="text" id="company-name" name="companyName" autocomplete="organization" class="field-input">
+              </div>
+              <div class="field-group">
+                <label for="company-gstin" class="field-label">GSTIN</label>
+                <span id="gstin-hint" class="field-hint">15-character alphanumeric tax ID</span>
+                <input
+                  type="text"
+                  id="company-gstin"
+                  name="companyGstin"
+                  pattern="[0-9A-Za-z]{15}"
+                  autocorrect="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  aria-describedby="gstin-hint"
+                  data-error="gstin-err"
+                  class="field-input"
+                >
+                <div id="gstin-err" class="error-msg">
+                  <span role="img" aria-label="Error">!</span> Enter a 15-character alphanumeric GSTIN or leave blank.
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <div class="field-group">
+            <div style="display:flex; align-items:flex-start; gap:0.625rem;">
+              <input
+                type="checkbox"
+                id="consent"
+                name="consent"
+                required
+                data-error="consent-error"
+                class="consent-input"
+                style="width:1.25rem; height:1.25rem; margin-block-start:0.125rem; accent-color:var(--accent); flex-shrink:0;"
+              >
+              <label for="consent" style="font-size:0.8125rem; color:var(--text-muted); cursor:pointer;">
+                I confirm that the guest details and government ID uploaded are accurate for stay registration.
+              </label>
+            </div>
+            <div id="consent-error" class="error-msg" style="padding-inline-start:1.875rem;">
+              <span role="img" aria-label="Error">!</span> Please confirm accuracy to complete check-in.
+            </div>
+          </div>
+
+          <p class="privacy-note">
+            <svg width="14" height="14" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>Encrypted upload · Used only for mandatory property registration</span>
+          </p>
+
+          <div class="actions-row">
+            <button id="back-to-step-1" type="button" enterkeyhint="previous" class="btn btn-secondary">Back</button>
+            <button id="submit-checkin" type="submit" enterkeyhint="done" class="btn btn-primary">Complete Check-In</button>
+          </div>
+        </section>
+
+      </form>
+
+      <!-- STEP 3: Welcome & Confirmation -->
+      <section id="step-done" aria-labelledby="done-heading" hidden class="stack-lg">
+        <div style="display:flex; align-items:center; gap:0.875rem;">
+          <span style="width:2.5rem; height:2.5rem; border-radius:999px; background-color:color-mix(in oklab, var(--success) 15%, transparent); color:var(--success); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5"></path>
+            </svg>
+          </span>
+          <div>
+            <h2 id="done-heading" tabindex="-1" style="font-size:1.125rem; font-weight:600;">Check-In Complete</h2>
+            <p id="ref-code" class="field-hint" style="margin:0; font-family:ui-monospace, monospace;">Ref: MH12-CHECKIN</p>
+          </div>
+        </div>
+
+        <div id="summary-list" class="summary-box"></div>
+
+        <details class="disclosure" open>
+          <summary>Welcome &amp; stay info</summary>
+          <div class="disclosure-body">
+            <dl class="stack-md" style="font-size:0.8125rem;">
+              <div style="display:flex; justify-content:space-between; gap:1rem;">
+                <dt style="color:var(--text-muted);">Keycard Pickup</dt>
+                <dd style="font-weight:500;">Show reference at reception</dd>
+              </div>
+              <div style="display:flex; justify-content:space-between; gap:1rem;">
+                <dt style="color:var(--text-muted);">Wi-Fi Network</dt>
+                <dd style="font-weight:500;">MH12-STAY-Guest</dd>
+              </div>
+              <div style="display:flex; justify-content:space-between; gap:1rem;">
+                <dt style="color:var(--text-muted);">Check-Out Time</dt>
+                <dd style="font-weight:500;">11:00 AM</dd>
+              </div>
+            </dl>
+          </div>
+        </details>
+
+        <button id="reset-checkin" type="button" class="btn btn-secondary" style="width:100%;">
+          Start another check-in
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const form = document.getElementById('checkin-form');
+      const step1 = document.getElementById('step-1');
+      const step2 = document.getElementById('step-2');
+      const stepDone = document.getElementById('step-done');
+      const guestsContainer = document.getElementById('guests-container');
+      const guestBadge = document.getElementById('guest-badge');
+      const stepPill1 = document.getElementById('step-pill-1');
+      const stepPill2 = document.getElementById('step-pill-2');
+
+      // Centralized polite live-region announcer
+      const announcer = document.createElement('div');
+      announcer.setAttribute('aria-live', 'polite');
+      announcer.className = 'visually-hidden';
+      document.body.append(announcer);
+      let announceTimer;
+      let announcedField;
+
+      const spokenText = (node) => {
+        const copy = node.cloneNode(true);
+        copy.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+        copy.querySelectorAll('[role="img"][aria-label]').forEach((n) => {
+          n.replaceWith(`${n.getAttribute('aria-label')}: `);
+        });
+        return copy.textContent.replace(/\s+/g, ' ').trim();
+      };
+
+      const linkError = (el, shown) => {
+        const errorId = el.dataset.error;
+        if (!errorId) return;
+        const ids = (el.getAttribute('aria-describedby') || '')
+          .split(/\s+/)
+          .filter((id) => id && id !== errorId);
+        if (shown) ids.push(errorId);
+        if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+        else el.removeAttribute('aria-describedby');
+      };
+
+      const announceError = (el) => {
+        const error = document.getElementById(el.dataset.error);
+        if (!error) return;
+        const label = el.labels?.[0] ? `${spokenText(el.labels[0])}: ` : '';
+        clearTimeout(announceTimer);
+        announcer.textContent = '';
+        announcedField = el;
+        announceTimer = setTimeout(() => {
+          announcer.textContent = label + spokenText(error);
+        }, 500);
+      };
+
+      const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+      const dirtyState = new WeakMap();
+      const flagged = new WeakSet();
+      const announced = new WeakSet();
+
+      const syncAria = (el, announce = false) => {
+        if (!el.matches?.('input, select, textarea')) return;
+        const invalid = supportsUserInvalid
+          ? el.matches(':user-invalid')
+          : el.classList.contains('user-invalid-fallback');
+
+        if (invalid) {
+          if (announce && !announced.has(el)) {
+            announceError(el);
+            announced.add(el);
+          }
+          el.setAttribute('aria-invalid', 'true');
+          linkError(el, true);
+          flagged.add(el);
+        } else if (flagged.has(el) || el.getAttribute('aria-invalid') !== 'true') {
+          el.setAttribute('aria-invalid', 'false');
+          linkError(el, false);
+          flagged.delete(el);
+          announced.delete(el);
+          if (announcedField === el) {
+            clearTimeout(announceTimer);
+            announcer.textContent = '';
+          }
+        }
+      };
+
+      const updateFallbackValidity = (input) => {
+        if (supportsUserInvalid || !input.checkValidity) return;
+        const isValid = input.validity.valid;
+        input.classList.toggle('user-invalid-fallback', !isValid);
+        input.classList.toggle('user-valid-fallback', isValid);
+      };
+
+      const savedGuestData = {};
+      const objectUrls = new Map();
+
+      const revokeGuestUrl = (key) => {
+        if (objectUrls.has(key)) {
+          URL.revokeObjectURL(objectUrls.get(key));
+          objectUrls.delete(key);
+        }
+      };
+
+      // Demo booking lookup
+      document.getElementById('lookup-btn').addEventListener('click', () => {
+        const code = document.getElementById('booking-ref').value.trim().toUpperCase();
+        const status = document.getElementById('lookup-status');
+        if (!code) {
+          status.textContent = 'Enter a booking code (e.g. MH12-2048).';
+          return;
+        }
+        if (code === 'MH12-2048') {
+          document.getElementById('guests-2').checked = true;
+          savedGuestData['guest-1-name'] = 'Aarav Kulkarni';
+          savedGuestData['guest-1-phone'] = '+91 98230 11223';
+          savedGuestData['guest-2-name'] = 'Meera Kulkarni';
+          status.textContent = 'Booking MH12-2048 loaded (2 guests). Click Continue to review.';
+        } else {
+          status.textContent = `Booking ${code} not found in demo — continue with manual check-in.`;
+        }
+      });
+
+      const renderGuests = (count) => {
+        guestsContainer.querySelectorAll('input, select').forEach((input) => {
+          if (input.type !== 'file') savedGuestData[input.id] = input.value;
+        });
+
+        objectUrls.forEach((url) => URL.revokeObjectURL(url));
+        objectUrls.clear();
+        guestsContainer.innerHTML = '';
+        guestBadge.textContent = `${count} ${count === 1 ? 'Guest' : 'Guests'}`;
+
+        for (let i = 1; i <= count; i++) {
+          const isPrimary = i === 1;
+          const fieldset = document.createElement('fieldset');
+          fieldset.className = 'guest-fieldset';
+
+          const legend = document.createElement('legend');
+          legend.className = 'guest-legend';
+          legend.textContent = isPrimary ? 'Guest 1 · Primary' : `Guest ${i}`;
+          fieldset.append(legend);
+
+          // Full Name
+          const nameId = `guest-${i}-name`;
+          const nameErrId = `guest-${i}-name-err`;
+          const nameGroup = document.createElement('div');
+          nameGroup.className = 'field-group';
+          nameGroup.innerHTML = `
+            <label for="${nameId}" class="field-label">Full name <span aria-hidden="true" style="color:var(--error);">*</span></label>
+            <span id="${nameId}-hint" class="field-hint">As printed on government ID</span>
+            <input type="text" id="${nameId}" name="guest_${i}_name" required autocomplete="name" enterkeyhint="next" aria-describedby="${nameId}-hint" data-error="${nameErrId}" class="field-input">
+            <div id="${nameErrId}" class="error-msg"><span role="img" aria-label="Error">!</span> Enter the guest's full name.</div>
+          `;
+          fieldset.append(nameGroup);
+
+          // Phone for Primary Guest
+          if (isPrimary) {
+            const phoneGroup = document.createElement('div');
+            phoneGroup.className = 'field-group';
+            phoneGroup.innerHTML = `
+              <label for="guest-1-phone" class="field-label">Mobile number <span aria-hidden="true" style="color:var(--error);">*</span></label>
+              <span id="guest-1-phone-hint" class="field-hint">For digital keycard &amp; stay updates</span>
+              <input type="tel" id="guest-1-phone" name="guest_1_phone" required inputmode="tel" autocomplete="tel" pattern="[+0-9\\s\\-()]{8,18}" enterkeyhint="next" aria-describedby="guest-1-phone-hint" data-error="guest-1-phone-err" class="field-input">
+              <div id="guest-1-phone-err" class="error-msg"><span role="img" aria-label="Error">!</span> Enter a valid phone number (8–18 digits).</div>
+            `;
+            fieldset.append(phoneGroup);
+          }
+
+          // ID Type
+          const idTypeId = `guest-${i}-idtype`;
+          const idGroup = document.createElement('div');
+          idGroup.className = 'field-group';
+          idGroup.innerHTML = `
+            <label for="${idTypeId}" class="field-label">Government ID type</label>
+            <select id="${idTypeId}" name="guest_${i}_idtype" class="field-input">
+              <option value="Aadhaar">Aadhaar Card</option>
+              <option value="Passport">Passport</option>
+              <option value="Driving License">Driving License</option>
+              <option value="Voter ID">Voter ID</option>
+            </select>
+          `;
+          fieldset.append(idGroup);
+
+          // File Upload with Camera Capture + Live Preview
+          const fileId = `guest-${i}-file`;
+          const fileErrId = `guest-${i}-file-err`;
+          const fileGroup = document.createElement('div');
+          fileGroup.className = 'field-group';
+          fileGroup.innerHTML = `
+            <label for="${fileId}" class="field-label">Upload ID photo or PDF <span aria-hidden="true" style="color:var(--error);">*</span></label>
+            <span id="${fileId}-hint" class="field-hint">JPG, PNG, or PDF · Camera supported on mobile</span>
+            <input type="file" id="${fileId}" name="guest_${i}_file" accept="image/*,.pdf" capture="environment" required aria-describedby="${fileId}-hint" data-error="${fileErrId}" class="file-input sr-control">
+            <label for="${fileId}" class="file-drop">
+              <span class="file-drop-text" style="color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Tap to capture or choose file</span>
+              <span style="color:var(--accent); font-weight:600; font-size:0.8125rem; flex-shrink:0;">Browse</span>
+            </label>
+            <div id="${fileId}-preview" class="file-preview" hidden>
+              <div style="display:flex; align-items:center; gap:0.625rem; min-width:0;">
+                <img id="${fileId}-thumb" class="file-thumb" alt="Selected ID preview" hidden>
+                <span id="${fileId}-meta" style="font-size:0.8125rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+              </div>
+              <button type="button" class="btn btn-secondary btn-inline remove-file-btn" data-target="${fileId}">Remove</button>
+            </div>
+            <div id="${fileErrId}" class="error-msg"><span role="img" aria-label="Error">!</span> Upload an ID photo or PDF for this guest.</div>
+          `;
+          fieldset.append(fileGroup);
+
+          guestsContainer.append(fieldset);
+        }
+
+        guestsContainer.querySelectorAll('input, select').forEach((el) => {
+          if (savedGuestData[el.id] !== undefined) el.value = savedGuestData[el.id];
+          syncAria(el);
+        });
+
+        guestsContainer.querySelectorAll('input[type="file"]').forEach((fileInput) => {
+          const previewBox = document.getElementById(`${fileInput.id}-preview`);
+          const thumb = document.getElementById(`${fileInput.id}-thumb`);
+          const meta = document.getElementById(`${fileInput.id}-meta`);
+          const dropText = fileInput.nextElementSibling?.querySelector('.file-drop-text');
+
+          fileInput.addEventListener('change', () => {
+            revokeGuestUrl(fileInput.id);
+            const file = fileInput.files?.[0];
+            if (!file) {
+              previewBox.hidden = true;
+              thumb.hidden = true;
+              thumb.removeAttribute('src');
+              dropText.textContent = 'Tap to capture or choose file';
+              return;
+            }
+            const kb = Math.max(1, Math.round(file.size / 1024));
+            dropText.textContent = file.name;
+            meta.textContent = `${file.name} (${kb} KB)`;
+            if (file.type.startsWith('image/')) {
+              const url = URL.createObjectURL(file);
+              objectUrls.set(fileInput.id, url);
+              thumb.src = url;
+              thumb.hidden = false;
+            } else {
+              thumb.hidden = true;
+              thumb.removeAttribute('src');
+            }
+            previewBox.hidden = false;
+          });
+        });
+
+        guestsContainer.querySelectorAll('.remove-file-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.dataset.target);
+            if (!input) return;
+            input.value = '';
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+            input.focus();
+          });
+        });
+      };
+
+      const setStep = (activeStep) => {
+        step1.hidden = activeStep !== 1;
+        step2.hidden = activeStep !== 2;
+        stepDone.hidden = activeStep !== 3;
+        form.hidden = activeStep === 3;
+
+        stepPill1.classList.remove('is-done');
+        stepPill2.classList.remove('is-done');
+
+        if (activeStep === 1) {
+          stepPill1.setAttribute('aria-current', 'step');
+          stepPill2.removeAttribute('aria-current');
+          document.title = 'Check-In (Step 1 of 2) | MH12 STAY';
+          document.getElementById('page-heading').focus();
+        } else if (activeStep === 2) {
+          stepPill1.removeAttribute('aria-current');
+          stepPill1.classList.add('is-done');
+          stepPill2.setAttribute('aria-current', 'step');
+          document.title = 'Documents (Step 2 of 2) | MH12 STAY';
+          document.getElementById('step-2-heading').focus();
+        } else {
+          stepPill1.removeAttribute('aria-current');
+          stepPill2.removeAttribute('aria-current');
+          stepPill1.classList.add('is-done');
+          stepPill2.classList.add('is-done');
+          document.title = 'Check-In Complete | MH12 STAY';
+          document.getElementById('done-heading').focus();
+        }
+      };
+
+      document.getElementById('to-step-2').addEventListener('click', () => {
+        const count = Number(form.querySelector('input[name="guestCount"]:checked')?.value || 1);
+        renderGuests(count);
+        setStep(2);
+      });
+
+      document.getElementById('back-to-step-1').addEventListener('click', () => {
+        setStep(1);
+      });
+
+      document.querySelectorAll('input, select, textarea').forEach((el) => syncAria(el));
+
+      form.addEventListener('blur', (e) => {
+        const target = e.target;
+        if (!supportsUserInvalid && target.checkValidity) {
+          const st = dirtyState.get(target) || { hasInteracted: false, hasBlurred: false };
+          st.hasBlurred = true;
+          dirtyState.set(target, st);
+          if (st.hasInteracted) updateFallbackValidity(target);
+        }
+        syncAria(target, true);
+      }, true);
+
+      form.addEventListener('input', (e) => {
+        const target = e.target;
+        if (!supportsUserInvalid && target.checkValidity) {
+          const st = dirtyState.get(target) || { hasInteracted: false, hasBlurred: false };
+          st.hasInteracted = true;
+          dirtyState.set(target, st);
+          if (st.hasBlurred) updateFallbackValidity(target);
+        }
+        if (target.hasAttribute('aria-invalid')) syncAria(target);
+      });
+
+      form.addEventListener('change', (e) => {
+        const target = e.target;
+        if (!supportsUserInvalid && target.checkValidity) {
+          dirtyState.set(target, { hasInteracted: true, hasBlurred: true });
+          updateFallbackValidity(target);
+        }
+        syncAria(target, true);
+      }, true);
+
+      form.addEventListener('invalid', (e) => {
+        const target = e.target;
+        if (!supportsUserInvalid && target.checkValidity) {
+          dirtyState.set(target, { hasInteracted: true, hasBlurred: true });
+          updateFallbackValidity(target);
+        }
+        announced.add(target);
+        syncAria(target);
+      }, true);
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!form.checkValidity()) {
+          const firstInvalid = form.querySelector(':invalid');
+          if (firstInvalid) {
+            if (firstInvalid.type === 'file') {
+              firstInvalid.nextElementSibling?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            }
+            firstInvalid.focus();
+          }
+          return;
+        }
+
+        const count = Number(form.querySelector('input[name="guestCount"]:checked')?.value || 1);
+        const summaryList = document.getElementById('summary-list');
+        summaryList.innerHTML = '';
+
+        for (let i = 1; i <= count; i++) {
+          const name = document.getElementById(`guest-${i}-name`)?.value.trim() || `Guest ${i}`;
+          const idType = document.getElementById(`guest-${i}-idtype`)?.value || 'ID';
+          const fileName = document.getElementById(`guest-${i}-file`)?.files?.[0]?.name || 'Attached';
+
+          const row = document.createElement('div');
+          row.className = 'summary-row';
+
+          const left = document.createElement('span');
+          left.style.fontWeight = '500';
+          left.textContent = name;
+
+          const right = document.createElement('span');
+          right.style.fontSize = '0.75rem';
+          right.style.color = 'var(--text-muted)';
+          right.textContent = `${idType} · ${fileName}`;
+
+          row.append(left, right);
+          summaryList.append(row);
+        }
+
+        const company = document.getElementById('company-name').value.trim();
+        const gstin = document.getElementById('company-gstin').value.trim().toUpperCase();
+        if (company || gstin) {
+          const row = document.createElement('div');
+          row.className = 'summary-row';
+          const left = document.createElement('span');
+          left.style.color = 'var(--text-muted)';
+          left.textContent = 'Corporate Billing';
+          const right = document.createElement('span');
+          right.style.fontSize = '0.75rem';
+          right.textContent = [company, gstin].filter(Boolean).join(' · ');
+          row.append(left, right);
+          summaryList.append(row);
+        }
+
+        const code = Math.random().toString(36).substring(2, 7).toUpperCase();
+        document.getElementById('ref-code').textContent = `Ref: MH12-${code}`;
+        setStep(3);
+      });
+
+      document.getElementById('reset-checkin').addEventListener('click', () => {
+        form.reset();
+        Object.keys(savedGuestData).forEach((k) => delete savedGuestData[k]);
+        objectUrls.forEach((url) => URL.revokeObjectURL(url));
+        objectUrls.clear();
+        guestsContainer.innerHTML = '';
+        document.getElementById('lookup-status').textContent = '';
+        setStep(1);
+      });
+    })();
+  </script>
+</body>
+</html>
